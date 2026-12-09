@@ -188,7 +188,7 @@ svg .s { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: ro
       W = {
         temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: j.current.weather_code, isDay: j.current.is_day,
         wind: j.current.wind_speed_10m, cloud: j.current.cloud_cover, min: j.daily.temperature_2m_min[0], max: j.daily.temperature_2m_max[0],
-        sunrise: local(j.daily.sunrise[0]), sunset: local(j.daily.sunset[0]), hours: hours
+        sunrise: local(j.daily.sunrise[0]), sunset: local(j.daily.sunset[0]), hours: hours, off: off
       };
       showWeather();
     }).catch(function () {
@@ -273,7 +273,7 @@ svg .s { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: ro
     $('temp').textContent = fmtT(W.temp);
     $('cond').textContent = c.label;
     $('detail').textContent = 'Ressenti ' + fmtT(W.feels) + '  ·  Min ' + fmtT(W.min) + '  Max ' + fmtT(W.max) + '  ·  Vent ' + Math.round(W.wind) + ' km/h';
-    var hm = function (ms) { var d = new Date(ms); return d.getHours() + ' h ' + pad(d.getMinutes()); };
+    var hm = function (ms) { var d = new Date(W.off === undefined ? ms : ms + W.off + new Date(ms).getTimezoneOffset() * 60e3); return d.getHours() + ' h ' + pad(d.getMinutes()); };
     $('where').innerHTML = '<b>' + CITY.nom + '</b><br>Lever ' + hm(W.sunrise) + '<br>Coucher ' + hm(W.sunset);
     setFx(c.kind);
     applySky();
@@ -363,7 +363,7 @@ svg .s { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: ro
   }
 
   // ---------- one-time city question (OK on the remote asks again) ----------
-  var setupBusy = false;
+  var setupBusy = false, lastOk = 0;
   function showSetup() {
     $('setup').className = 'on';
     $('city').value = '';
@@ -404,7 +404,9 @@ svg .s { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: ro
   window.addEventListener('keydown', function (e) {
     var open = $('setup').className === 'on';
     if ((e.keyCode === 10009 || e.keyCode === 27) && open && CITY) { hideSetup(); e.preventDefault(); }
-    else if (e.keyCode === 13 && !open) showSetup();
+    else if (e.keyCode === 13 && !open) { // two quick OK presses: a stray one must never reopen the question
+      if (Date.now() - lastOk < 1500) { lastOk = 0; showSetup(); } else lastOk = Date.now();
+    }
   });
 
   // ---------- go ----------
