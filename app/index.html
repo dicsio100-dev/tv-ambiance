@@ -367,7 +367,7 @@ svg .s { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: ro
   function showSetup() {
     $('setup').className = 'on';
     $('city').value = '';
-    $('hint').textContent = 'Appuyez sur OK pour écrire, puis validez avec « Terminé ».';
+    $('hint').textContent = 'Écrivez le nom de votre ville : elle se valide toute seule.';
     setTimeout(function () { $('city').focus(); }, 60);
   }
   function hideSetup() { $('setup').className = ''; $('city').blur(); }
@@ -393,6 +393,14 @@ svg .s { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: ro
   }
   $('city').addEventListener('keydown', function (e) { if (e.keyCode === 13) submitCity(); });
   $('city').addEventListener('blur', function () { if ($('setup').className === 'on' && $('city').value.trim()) submitCity(); });
+  // The TV keyboard does not report "Done" to the page, so validate once typing has stopped for ~3 s.
+  var seen = '', since = 0, lastTried = '';
+  setInterval(function () {
+    if ($('setup').className !== 'on' || setupBusy) return;
+    var v = $('city').value.trim();
+    if (v !== seen) { seen = v; since = Date.now(); return; }
+    if (v.length >= 2 && v !== lastTried && Date.now() - since > 2800) { lastTried = v; submitCity(); }
+  }, 500);
   window.addEventListener('keydown', function (e) {
     var open = $('setup').className === 'on';
     if ((e.keyCode === 10009 || e.keyCode === 27) && open && CITY) { hideSetup(); e.preventDefault(); }
