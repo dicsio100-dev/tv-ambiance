@@ -1,6 +1,6 @@
 {
   "name": "tv-ambiance",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Clock, date and weather ambient screen for Samsung Tizen TVs (TizenBrew module)",
   "packageType": "app",
   "appName": "Ambiance",
